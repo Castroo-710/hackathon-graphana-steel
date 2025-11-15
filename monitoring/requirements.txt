@@ -1,0 +1,14 @@
+# Monitoring Stack Requirements
+# Minimal dependencies for metrics exporter
+
+# Prometheus metrics
+prometheus-client>=0.16.0
+
+# Data processing
+numpy>=1.24.0
+
+# ML libraries for metrics generation
+scikit-learn>=1.2.0
+
+# Utilities
+python-dateutil>=2.8.2

@@ -1,0 +1,67 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'supply-chain-prod'
+    environment: 'production'
+
+# Alertmanager configuration
+# Uncomment when Alertmanager service is added to docker-compose.yml
+# alerting:
+#   alertmanagers:
+#     - static_configs:
+#         - targets:
+#             - 'alertmanager:9093'
+
+# Load rules once and periodically evaluate them
+rule_files:
+  - '/etc/prometheus/alerts/*.yml'
+
+# Scrape configurations
+scrape_configs:
+  # Risk Scoring Metrics Exporter
+  - job_name: 'risk-scoring-exporter'
+    static_configs:
+      - targets: ['risk-scoring-exporter:8001']
+    scrape_interval: 15s
+    scrape_timeout: 10s
+    metrics_path: '/metrics'
+
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # GMM Anomaly Detector (uncomment when service is added to docker-compose.yml)
+  # - job_name: 'gmm-detector'
+  #   static_configs:
+  #     - targets: ['gmm-detector:8002']
+  #   scrape_interval: 30s
+
+  # LSTM Forecaster (uncomment when service is added to docker-compose.yml)
+  # - job_name: 'lstm-forecaster'
+  #   static_configs:
+  #     - targets: ['lstm-forecaster:8003']
+  #   scrape_interval: 30s
+
+  # Isolation Forest Detector (uncomment when service is added to docker-compose.yml)
+  # - job_name: 'isolation-forest-detector'
+  #   static_configs:
+  #     - targets: ['isolation-forest-detector:8004']
+  #   scrape_interval: 30s
+
+  # Kafka Exporter (uncomment if using Kafka)
+  # - job_name: 'kafka'
+  #   static_configs:
+  #     - targets: ['kafka-exporter:9308']
+  #   scrape_interval: 30s
+
+  # Node Exporter for system metrics (uncomment when service is added to docker-compose.yml)
+  # - job_name: 'node'
+  #   static_configs:
+  #     - targets: ['node-exporter:9100']
+  #   scrape_interval: 30s
+
+# Storage configuration is set via command line flags in docker-compose.yml
+# --storage.tsdb.path=/prometheus
+# --storage.tsdb.retention.time=30d

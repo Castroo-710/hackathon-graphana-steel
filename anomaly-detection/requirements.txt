@@ -1,0 +1,24 @@
+# Core dependencies for anomaly detection systems
+numpy>=1.21.0
+pandas>=1.3.0
+scikit-learn>=1.0.0
+scipy>=1.7.0
+
+# Deep learning (TensorFlow/Keras)
+tensorflow>=2.10.0
+
+# Visualization
+matplotlib>=3.4.0
+seaborn>=0.11.0
+
+# Utilities
+pyyaml>=6.0
+joblib>=1.1.0
+
+# Optional: Enhanced performance
+# numba>=0.54.0  # JIT compilation for faster computation
+# pyarrow>=6.0.0  # Fast parquet reading/writing
+
+# Development and testing
+pytest>=7.0.0
+pytest-cov>=3.0.0

@@ -1,0 +1,56 @@
+# Configuration for Hybrid Isolation Forest + LSTM Detector
+
+# Isolation Forest Parameters
+isolation_forest:
+  contamination: 0.1  # Expected proportion of outliers (0.0 to 0.5)
+  n_estimators: 100   # Number of trees in the forest
+  random_state: 42
+  n_jobs: -1          # Use all CPU cores
+
+# LSTM Parameters
+lstm:
+  sequence_length: 30     # Number of time steps in each sequence
+  units: 64               # Number of LSTM units in each layer
+  dropout: 0.2            # Dropout rate for regularization
+  learning_rate: 0.001    # Learning rate for Adam optimizer
+  
+  # Training parameters
+  epochs: 50
+  batch_size: 32
+  validation_split: 0.2
+  
+  # Callbacks
+  early_stopping:
+    patience: 10
+    monitor: val_loss
+  
+  reduce_lr:
+    factor: 0.5
+    patience: 5
+    min_lr: 0.000001
+
+# Ensemble Parameters
+ensemble:
+  weight: 0.6  # Weight for Isolation Forest (1-weight for LSTM)
+  threshold_percentile: 95  # Percentile threshold for anomaly scores
+
+# Data Processing
+preprocessing:
+  normalize: true
+  handle_missing: fillna  # Options: fillna, drop, interpolate
+  fill_value: 0
+
+# Model Persistence
+model:
+  save_path: models/hybrid_detector
+  auto_save: true
+  checkpoint_frequency: 10  # Save every N epochs
+
+# Monitoring
+monitoring:
+  log_level: INFO
+  metrics:
+    - isolation_scores
+    - lstm_loss
+    - combined_scores
+  alert_threshold: 0.9  # Alert if anomaly score > this value

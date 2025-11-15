@@ -1,0 +1,286 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://supply-chain.example.com/schemas/shipping_event.json",
+  "title": "Shipping Event",
+  "description": "Schema for shipping and logistics events from carriers and tracking APIs",
+  "type": "object",
+  "required": [
+    "event_id",
+    "timestamp",
+    "event_type",
+    "tracking_number",
+    "carrier",
+    "status"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "description": "Unique identifier for the event",
+      "pattern": "^evt-[a-zA-Z0-9-]+$",
+      "examples": ["evt-20240115-abc123"]
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when the event occurred",
+      "examples": ["2024-01-15T10:30:00.000Z"]
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "shipment_created",
+        "in_transit",
+        "out_for_delivery",
+        "delivered",
+        "delayed",
+        "exception",
+        "customs_clearance",
+        "returned"
+      ],
+      "description": "Type of shipping event"
+    },
+    "tracking_number": {
+      "type": "string",
+      "description": "Carrier tracking number",
+      "minLength": 1,
+      "maxLength": 100,
+      "examples": ["1Z999AA10123456784"]
+    },
+    "carrier": {
+      "type": "string",
+      "enum": [
+        "fedex",
+        "ups",
+        "dhl",
+        "usps",
+        "maersk",
+        "msc",
+        "cosco",
+        "other"
+      ],
+      "description": "Shipping carrier name"
+    },
+    "status": {
+      "type": "string",
+      "description": "Current shipment status",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "origin": {
+      "type": "object",
+      "description": "Shipment origin location",
+      "required": ["city", "country"],
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "postal_code": {
+          "type": "string"
+        },
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        }
+      }
+    },
+    "destination": {
+      "type": "object",
+      "description": "Shipment destination location",
+      "required": ["city", "country"],
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "postal_code": {
+          "type": "string"
+        },
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        }
+      }
+    },
+    "current_location": {
+      "type": "object",
+      "description": "Current shipment location",
+      "properties": {
+        "city": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "facility": {
+          "type": "string"
+        },
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        }
+      }
+    },
+    "estimated_delivery": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Estimated delivery timestamp"
+    },
+    "actual_delivery": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Actual delivery timestamp (if delivered)"
+    },
+    "delay_hours": {
+      "type": "number",
+      "description": "Delay in hours compared to original estimate",
+      "minimum": 0
+    },
+    "service_level": {
+      "type": "string",
+      "enum": ["express", "standard", "economy", "freight"],
+      "description": "Service level of shipment"
+    },
+    "weight_kg": {
+      "type": "number",
+      "description": "Package weight in kilograms",
+      "minimum": 0
+    },
+    "dimensions": {
+      "type": "object",
+      "description": "Package dimensions in cm",
+      "properties": {
+        "length": {
+          "type": "number",
+          "minimum": 0
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "temperature": {
+      "type": "object",
+      "description": "Temperature monitoring for sensitive goods",
+      "properties": {
+        "current": {
+          "type": "number",
+          "description": "Current temperature in Celsius"
+        },
+        "min_threshold": {
+          "type": "number"
+        },
+        "max_threshold": {
+          "type": "number"
+        },
+        "alerts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "customs": {
+      "type": "object",
+      "description": "Customs information for international shipments",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["pending", "cleared", "held", "rejected"]
+        },
+        "clearance_time_hours": {
+          "type": "number",
+          "minimum": 0
+        },
+        "duties_usd": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "cost_usd": {
+      "type": "number",
+      "description": "Shipping cost in USD",
+      "minimum": 0
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional metadata",
+      "properties": {
+        "order_id": {
+          "type": "string"
+        },
+        "customer_id": {
+          "type": "string"
+        },
+        "supplier_id": {
+          "type": "string"
+        },
+        "product_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["low", "normal", "high", "critical"]
+        }
+      }
+    },
+    "source_system": {
+      "type": "string",
+      "description": "Source system that generated this event",
+      "examples": ["fedex-api", "ups-webhook", "dhl-tracking"]
+    },
+    "ingestion_timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when event was ingested into our system"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,560 @@
+{
+  "dashboard": {
+    "id": null,
+    "uid": "alternative-sourcing",
+    "title": "Alternative Sourcing Recommendations",
+    "tags": ["supply-chain", "phase-5", "sourcing", "recommendations"],
+    "timezone": "browser",
+    "schemaVersion": 38,
+    "version": 1,
+    "refresh": "1m",
+    "time": {
+      "from": "now-24h",
+      "to": "now"
+    },
+    "panels": [
+      {
+        "id": 1,
+        "title": "Supplier Risk Assessment Matrix",
+        "type": "canvas",
+        "gridPos": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 12
+        },
+        "description": "Risk vs Performance matrix for supplier comparison",
+        "targets": [
+          {
+            "expr": "risk_score_supplier",
+            "refId": "A",
+            "format": "table",
+            "instant": true
+          },
+          {
+            "expr": "supplier_performance_score",
+            "refId": "B",
+            "format": "table",
+            "instant": true
+          }
+        ],
+        "options": {
+          "root": {
+            "elements": [
+              {
+                "type": "rect",
+                "placement": {"x": 0, "y": 0, "width": 100, "height": 100},
+                "background": {
+                  "color": {"fixed": "#ffcccc"}
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": 2,
+        "title": "Alternative Suppliers Available",
+        "type": "stat",
+        "gridPos": {
+          "x": 12,
+          "y": 0,
+          "w": 6,
+          "h": 4
+        },
+        "targets": [
+          {
+            "expr": "count(supplier_alternative_available{status=\"ready\"})",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "red"},
+                {"value": 5, "color": "yellow"},
+                {"value": 10, "color": "green"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 3,
+        "title": "Sourcing Switches Recommended",
+        "type": "stat",
+        "gridPos": {
+          "x": 18,
+          "y": 0,
+          "w": 6,
+          "h": 4
+        },
+        "targets": [
+          {
+            "expr": "sum(sourcing_recommendation_total{action=\"switch\"})",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "green"},
+                {"value": 3, "color": "yellow"},
+                {"value": 10, "color": "orange"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 4,
+        "title": "Cost Impact Analysis",
+        "type": "timeseries",
+        "gridPos": {
+          "x": 12,
+          "y": 4,
+          "w": 12,
+          "h": 8
+        },
+        "targets": [
+          {
+            "expr": "avg(supplier_cost_per_unit{type=\"current\"})",
+            "refId": "A",
+            "legendFormat": "Current Average Cost"
+          },
+          {
+            "expr": "avg(supplier_cost_per_unit{type=\"alternative\"})",
+            "refId": "B",
+            "legendFormat": "Alternative Average Cost"
+          },
+          {
+            "expr": "avg(supplier_cost_per_unit{type=\"recommended\"})",
+            "refId": "C",
+            "legendFormat": "Recommended Cost"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "currencyUSD",
+            "custom": {
+              "drawStyle": "line",
+              "lineInterpolation": "smooth",
+              "fillOpacity": 15
+            }
+          }
+        }
+      },
+      {
+        "id": 5,
+        "title": "Recommended Supplier Switches",
+        "type": "table",
+        "gridPos": {
+          "x": 0,
+          "y": 12,
+          "w": 24,
+          "h": 10
+        },
+        "targets": [
+          {
+            "expr": "sourcing_recommendation{action=\"switch\"}",
+            "refId": "A",
+            "format": "table",
+            "instant": true
+          }
+        ],
+        "transformations": [
+          {
+            "id": "organize",
+            "options": {
+              "indexByName": {
+                "current_supplier_id": 0,
+                "current_supplier_name": 1,
+                "alternative_supplier_id": 2,
+                "alternative_supplier_name": 3,
+                "current_risk_score": 4,
+                "alternative_risk_score": 5,
+                "cost_difference_percent": 6,
+                "quality_difference": 7,
+                "lead_time_difference": 8,
+                "recommendation_score": 9,
+                "reason": 10
+              },
+              "renameByName": {
+                "current_supplier_id": "Current ID",
+                "current_supplier_name": "Current Supplier",
+                "alternative_supplier_id": "Alternative ID",
+                "alternative_supplier_name": "Alternative Supplier",
+                "current_risk_score": "Current Risk",
+                "alternative_risk_score": "Alt Risk",
+                "cost_difference_percent": "Cost Δ%",
+                "quality_difference": "Quality Δ",
+                "lead_time_difference": "Lead Time Δ",
+                "recommendation_score": "Rec. Score",
+                "reason": "Reason"
+              }
+            }
+          }
+        ],
+        "fieldConfig": {
+          "overrides": [
+            {
+              "matcher": {"id": "byName", "options": "Current Risk"},
+              "properties": [
+                {
+                  "id": "custom.displayMode",
+                  "value": "color-background"
+                },
+                {
+                  "id": "thresholds",
+                  "value": {
+                    "mode": "absolute",
+                    "steps": [
+                      {"value": 0, "color": "green"},
+                      {"value": 0.5, "color": "yellow"},
+                      {"value": 0.8, "color": "red"}
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "matcher": {"id": "byName", "options": "Alt Risk"},
+              "properties": [
+                {
+                  "id": "custom.displayMode",
+                  "value": "color-background"
+                },
+                {
+                  "id": "thresholds",
+                  "value": {
+                    "mode": "absolute",
+                    "steps": [
+                      {"value": 0, "color": "green"},
+                      {"value": 0.5, "color": "yellow"},
+                      {"value": 0.8, "color": "red"}
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "matcher": {"id": "byName", "options": "Rec. Score"},
+              "properties": [
+                {
+                  "id": "custom.displayMode",
+                  "value": "lcd-gauge"
+                },
+                {
+                  "id": "min",
+                  "value": 0
+                },
+                {
+                  "id": "max",
+                  "value": 100
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": 6,
+        "title": "Supplier Diversification Score",
+        "type": "gauge",
+        "gridPos": {
+          "x": 0,
+          "y": 22,
+          "w": 8,
+          "h": 8
+        },
+        "targets": [
+          {
+            "expr": "supplier_diversification_score",
+            "refId": "A"
+          }
+        ],
+        "options": {
+          "showThresholdLabels": true,
+          "showThresholdMarkers": true
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "min": 0,
+            "max": 100,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "red"},
+                {"value": 40, "color": "yellow"},
+                {"value": 70, "color": "green"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 7,
+        "title": "Geographic Distribution of Alternatives",
+        "type": "piechart",
+        "gridPos": {
+          "x": 8,
+          "y": 22,
+          "w": 8,
+          "h": 8
+        },
+        "targets": [
+          {
+            "expr": "count by (region) (supplier_alternative_available{status=\"ready\"})",
+            "refId": "A"
+          }
+        ],
+        "options": {
+          "legend": {
+            "displayMode": "table",
+            "placement": "right",
+            "values": ["value", "percent"]
+          },
+          "pieType": "pie"
+        }
+      },
+      {
+        "id": 8,
+        "title": "Alternative Quality Comparison",
+        "type": "bargauge",
+        "gridPos": {
+          "x": 16,
+          "y": 22,
+          "w": 8,
+          "h": 8
+        },
+        "targets": [
+          {
+            "expr": "avg by (supplier_name) (supplier_quality_score{type=\"alternative\"})",
+            "refId": "A"
+          }
+        ],
+        "options": {
+          "orientation": "horizontal",
+          "displayMode": "gradient",
+          "showUnfilled": true
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percentunit",
+            "min": 0,
+            "max": 1,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "red"},
+                {"value": 0.7, "color": "yellow"},
+                {"value": 0.9, "color": "green"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 9,
+        "title": "Lead Time Comparison",
+        "type": "timeseries",
+        "gridPos": {
+          "x": 0,
+          "y": 30,
+          "w": 12,
+          "h": 8
+        },
+        "targets": [
+          {
+            "expr": "avg(supplier_lead_time_days{type=\"current\"})",
+            "refId": "A",
+            "legendFormat": "Current Suppliers"
+          },
+          {
+            "expr": "avg(supplier_lead_time_days{type=\"alternative\"})",
+            "refId": "B",
+            "legendFormat": "Alternative Suppliers"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "d",
+            "custom": {
+              "drawStyle": "line",
+              "fillOpacity": 20
+            }
+          }
+        }
+      },
+      {
+        "id": 10,
+        "title": "Capacity Availability",
+        "type": "timeseries",
+        "gridPos": {
+          "x": 12,
+          "y": 30,
+          "w": 12,
+          "h": 8
+        },
+        "targets": [
+          {
+            "expr": "sum by (supplier_name) (supplier_capacity_available{type=\"alternative\"})",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "custom": {
+              "drawStyle": "bars",
+              "fillOpacity": 80
+            }
+          }
+        }
+      },
+      {
+        "id": 11,
+        "title": "Risk Reduction Potential",
+        "type": "stat",
+        "gridPos": {
+          "x": 0,
+          "y": 38,
+          "w": 6,
+          "h": 4
+        },
+        "targets": [
+          {
+            "expr": "avg(sourcing_recommendation_risk_reduction)",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percentunit",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "red"},
+                {"value": 0.2, "color": "yellow"},
+                {"value": 0.4, "color": "green"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 12,
+        "title": "Avg Cost Savings Potential",
+        "type": "stat",
+        "gridPos": {
+          "x": 6,
+          "y": 38,
+          "w": 6,
+          "h": 4
+        },
+        "targets": [
+          {
+            "expr": "avg(sourcing_recommendation_cost_savings)",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percentunit",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": -0.1, "color": "red"},
+                {"value": 0, "color": "yellow"},
+                {"value": 0.1, "color": "green"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 13,
+        "title": "Switchover Risk Score",
+        "type": "stat",
+        "gridPos": {
+          "x": 12,
+          "y": 38,
+          "w": 6,
+          "h": 4
+        },
+        "targets": [
+          {
+            "expr": "avg(sourcing_switchover_risk_score)",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percentunit",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "green"},
+                {"value": 0.3, "color": "yellow"},
+                {"value": 0.6, "color": "red"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 14,
+        "title": "Implementation Timeline",
+        "type": "stat",
+        "gridPos": {
+          "x": 18,
+          "y": 38,
+          "w": 6,
+          "h": 4
+        },
+        "targets": [
+          {
+            "expr": "avg(sourcing_recommendation_implementation_days)",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "d",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "green"},
+                {"value": 30, "color": "yellow"},
+                {"value": 90, "color": "orange"}
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

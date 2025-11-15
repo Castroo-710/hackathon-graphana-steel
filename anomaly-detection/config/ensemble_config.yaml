@@ -1,0 +1,78 @@
+# Configuration for Ensemble LOF + One-Class SVM Detector
+
+# Local Outlier Factor (LOF) Parameters
+lof:
+  n_neighbors: 20          # Number of neighbors for LOF
+  contamination: 0.1       # Expected proportion of outliers
+  metric: minkowski        # Distance metric (euclidean, manhattan, minkowski)
+  algorithm: auto          # Algorithm for nearest neighbors
+  leaf_size: 30
+  p: 2                     # Power parameter for Minkowski metric
+
+# One-Class SVM Parameters
+svm:
+  nu: 0.1                  # Upper bound on fraction of outliers
+  kernel: rbf              # Kernel type (rbf, linear, poly, sigmoid)
+  gamma: scale             # Kernel coefficient (scale, auto, or float)
+  degree: 3                # Degree for poly kernel
+  coef0: 0.0              # Independent term in poly/sigmoid
+  tol: 0.001              # Tolerance for stopping criterion
+  shrinking: true
+  cache_size: 200         # Kernel cache size in MB
+  max_iter: -1            # No limit
+
+# Ensemble Voting Strategy
+ensemble:
+  voting_strategy: weighted  # Options: weighted, majority, unanimous, any
+  voting_threshold: 0.5      # Threshold for weighted voting
+  lof_weight: 0.5
+  svm_weight: 0.5
+
+# Dimensionality Reduction
+dimensionality_reduction:
+  enabled: false
+  method: svd              # Truncated SVD for sparse data
+  n_components: null       # Auto-determine (min(50, n_features/2))
+  explained_variance_target: 0.95
+
+# Sparse Data Handling
+sparse_handling:
+  enabled: true
+  sparsity_threshold: 0.5  # Consider sparse if >50% zeros
+  efficient_scaling: true   # Use sparse-aware scaling
+
+# Preprocessing
+preprocessing:
+  scaling: standard        # Options: standard, robust, minmax
+  handle_missing: impute
+  imputation_strategy: constant
+  fill_value: 0
+
+# Model Persistence
+model:
+  save_path: models/ensemble_detector
+  auto_save: true
+  compression: true
+
+# Feature Importance
+feature_analysis:
+  compute_importance: true
+  top_n_features: 10
+  method: variance_based  # For non-linear kernels
+
+# Monitoring
+monitoring:
+  log_level: INFO
+  track_agreement: true   # Track LOF-SVM agreement rate
+  alert_threshold: 0.95
+  metrics:
+    - lof_scores
+    - svm_scores
+    - combined_scores
+    - agreement_rate
+
+# Performance Optimization
+optimization:
+  parallel_prediction: true
+  batch_size: 1000
+  cache_distances: true

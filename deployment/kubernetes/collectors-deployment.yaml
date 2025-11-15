@@ -1,0 +1,279 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shipping-collector
+  namespace: data-ingestion
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: shipping-collector
+      layer: collection
+  template:
+    metadata:
+      labels:
+        app: shipping-collector
+        layer: collection
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+      - name: shipping-collector
+        image: data-ingestion/shipping-collector:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: http
+        env:
+        - name: KAFKA_BROKERS
+          value: "kafka-0.kafka:9092,kafka-1.kafka:9092,kafka-2.kafka:9092"
+        - name: KAFKA_TOPIC
+          value: "raw-data-ingestion"
+        - name: API_RATE_LIMIT
+          value: "100"
+        - name: LOG_LEVEL
+          value: "INFO"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shipping-collector
+  namespace: data-ingestion
+spec:
+  selector:
+    app: shipping-collector
+  ports:
+  - port: 8080
+    targetPort: 8080
+    name: http
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: shipping-collector-hpa
+  namespace: data-ingestion
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: shipping-collector
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory-collector
+  namespace: data-ingestion
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: inventory-collector
+      layer: collection
+  template:
+    metadata:
+      labels:
+        app: inventory-collector
+        layer: collection
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+      - name: inventory-collector
+        image: data-ingestion/inventory-collector:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: http
+        env:
+        - name: KAFKA_BROKERS
+          value: "kafka-0.kafka:9092,kafka-1.kafka:9092,kafka-2.kafka:9092"
+        - name: KAFKA_TOPIC
+          value: "raw-data-ingestion"
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: postgres-credentials
+              key: connection-string
+        - name: POLL_INTERVAL
+          value: "60"
+        - name: LOG_LEVEL
+          value: "INFO"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventory-collector
+  namespace: data-ingestion
+spec:
+  selector:
+    app: inventory-collector
+  ports:
+  - port: 8080
+    targetPort: 8080
+    name: http
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: inventory-collector-hpa
+  namespace: data-ingestion
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: inventory-collector
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: supplier-collector
+  namespace: data-ingestion
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: supplier-collector
+      layer: collection
+  template:
+    metadata:
+      labels:
+        app: supplier-collector
+        layer: collection
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+      - name: supplier-collector
+        image: data-ingestion/supplier-collector:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: http
+        env:
+        - name: KAFKA_BROKERS
+          value: "kafka-0.kafka:9092,kafka-1.kafka:9092,kafka-2.kafka:9092"
+        - name: KAFKA_TOPIC
+          value: "raw-data-ingestion"
+        - name: SFTP_HOST
+          valueFrom:
+            secretKeyRef:
+              name: sftp-credentials
+              key: host
+        - name: SFTP_USER
+          valueFrom:
+            secretKeyRef:
+              name: sftp-credentials
+              key: username
+        - name: SFTP_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: sftp-credentials
+              key: password
+        - name: S3_BUCKET
+          valueFrom:
+            configMapKeyRef:
+              name: storage-config
+              key: s3-bucket
+        - name: LOG_LEVEL
+          value: "INFO"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: supplier-collector
+  namespace: data-ingestion
+spec:
+  selector:
+    app: supplier-collector
+  ports:
+  - port: 8080
+    targetPort: 8080
+    name: http

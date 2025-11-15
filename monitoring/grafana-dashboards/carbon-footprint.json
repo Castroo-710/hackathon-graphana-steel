@@ -1,0 +1,666 @@
+{
+  "dashboard": {
+    "id": null,
+    "uid": "carbon-footprint",
+    "title": "Carbon Footprint per Supplier",
+    "tags": ["supply-chain", "phase-5", "sustainability", "carbon"],
+    "timezone": "browser",
+    "schemaVersion": 38,
+    "version": 1,
+    "refresh": "5m",
+    "time": {
+      "from": "now-30d",
+      "to": "now"
+    },
+    "panels": [
+      {
+        "id": 1,
+        "title": "Total Supply Chain Carbon Emissions",
+        "type": "stat",
+        "gridPos": {
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        "targets": [
+          {
+            "expr": "sum(supplier_carbon_emissions_tons_co2)",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "decimals": 2,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "green"},
+                {"value": 1000, "color": "yellow"},
+                {"value": 5000, "color": "orange"},
+                {"value": 10000, "color": "red"}
+              ]
+            }
+          },
+          "overrides": [
+            {
+              "matcher": {"id": "byName", "options": "Value"},
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Tons CO₂e"
+                }
+              ]
+            }
+          ]
+        },
+        "options": {
+          "graphMode": "area",
+          "colorMode": "background"
+        }
+      },
+      {
+        "id": 2,
+        "title": "Carbon Reduction Target Progress",
+        "type": "gauge",
+        "gridPos": {
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        "targets": [
+          {
+            "expr": "(carbon_emissions_baseline - sum(supplier_carbon_emissions_tons_co2)) / carbon_emissions_baseline * 100",
+            "refId": "A"
+          }
+        ],
+        "options": {
+          "showThresholdLabels": true,
+          "showThresholdMarkers": true
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "min": 0,
+            "max": 100,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "red"},
+                {"value": 25, "color": "yellow"},
+                {"value": 50, "color": "green"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 3,
+        "title": "Suppliers Above Carbon Threshold",
+        "type": "stat",
+        "gridPos": {
+          "x": 16,
+          "y": 0,
+          "w": 8,
+          "h": 4
+        },
+        "targets": [
+          {
+            "expr": "count(supplier_carbon_emissions_tons_co2 > supplier_carbon_threshold)",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "green"},
+                {"value": 1, "color": "yellow"},
+                {"value": 5, "color": "red"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 4,
+        "title": "Carbon Intensity per Dollar",
+        "type": "stat",
+        "gridPos": {
+          "x": 16,
+          "y": 4,
+          "w": 8,
+          "h": 4
+        },
+        "targets": [
+          {
+            "expr": "sum(supplier_carbon_emissions_tons_co2) / sum(supplier_annual_spend_usd)",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "decimals": 4,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "green"},
+                {"value": 0.001, "color": "yellow"},
+                {"value": 0.005, "color": "red"}
+              ]
+            }
+          },
+          "overrides": [
+            {
+              "matcher": {"id": "byName", "options": "Value"},
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "kg CO₂e / $"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": 5,
+        "title": "Carbon Emissions by Supplier (Top 20)",
+        "type": "bargauge",
+        "gridPos": {
+          "x": 0,
+          "y": 8,
+          "w": 12,
+          "h": 12
+        },
+        "targets": [
+          {
+            "expr": "topk(20, supplier_carbon_emissions_tons_co2)",
+            "refId": "A",
+            "legendFormat": "{{supplier_name}}"
+          }
+        ],
+        "options": {
+          "orientation": "horizontal",
+          "displayMode": "gradient",
+          "showUnfilled": true
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "green"},
+                {"value": 100, "color": "yellow"},
+                {"value": 500, "color": "orange"},
+                {"value": 1000, "color": "red"}
+              ]
+            }
+          },
+          "overrides": [
+            {
+              "matcher": {"id": "byName"},
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Tons CO₂e"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": 6,
+        "title": "Emissions by Scope",
+        "type": "piechart",
+        "gridPos": {
+          "x": 12,
+          "y": 8,
+          "w": 12,
+          "h": 12
+        },
+        "targets": [
+          {
+            "expr": "sum(supplier_carbon_scope1_emissions)",
+            "refId": "A",
+            "legendFormat": "Scope 1 (Direct)"
+          },
+          {
+            "expr": "sum(supplier_carbon_scope2_emissions)",
+            "refId": "B",
+            "legendFormat": "Scope 2 (Energy)"
+          },
+          {
+            "expr": "sum(supplier_carbon_scope3_emissions)",
+            "refId": "C",
+            "legendFormat": "Scope 3 (Supply Chain)"
+          }
+        ],
+        "options": {
+          "legend": {
+            "displayMode": "table",
+            "placement": "right",
+            "values": ["value", "percent"]
+          },
+          "pieType": "donut"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none"
+          }
+        }
+      },
+      {
+        "id": 7,
+        "title": "Carbon Emissions Trend (30 days)",
+        "type": "timeseries",
+        "gridPos": {
+          "x": 0,
+          "y": 20,
+          "w": 24,
+          "h": 10
+        },
+        "targets": [
+          {
+            "expr": "sum(supplier_carbon_emissions_tons_co2)",
+            "refId": "A",
+            "legendFormat": "Total Emissions"
+          },
+          {
+            "expr": "sum(supplier_carbon_scope1_emissions)",
+            "refId": "B",
+            "legendFormat": "Scope 1"
+          },
+          {
+            "expr": "sum(supplier_carbon_scope2_emissions)",
+            "refId": "C",
+            "legendFormat": "Scope 2"
+          },
+          {
+            "expr": "sum(supplier_carbon_scope3_emissions)",
+            "refId": "D",
+            "legendFormat": "Scope 3"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "custom": {
+              "drawStyle": "line",
+              "lineInterpolation": "smooth",
+              "fillOpacity": 20,
+              "showPoints": "never"
+            }
+          }
+        }
+      },
+      {
+        "id": 8,
+        "title": "Supplier Carbon Performance Table",
+        "type": "table",
+        "gridPos": {
+          "x": 0,
+          "y": 30,
+          "w": 24,
+          "h": 12
+        },
+        "targets": [
+          {
+            "expr": "supplier_carbon_emissions_tons_co2",
+            "refId": "A",
+            "format": "table",
+            "instant": true
+          }
+        ],
+        "transformations": [
+          {
+            "id": "organize",
+            "options": {
+              "indexByName": {
+                "supplier_id": 0,
+                "supplier_name": 1,
+                "Value": 2,
+                "category": 3,
+                "region": 4,
+                "carbon_intensity": 5,
+                "renewable_energy_percent": 6,
+                "certification": 7,
+                "target_2030": 8
+              },
+              "renameByName": {
+                "supplier_id": "ID",
+                "supplier_name": "Supplier",
+                "Value": "Total CO₂e (tons)",
+                "category": "Category",
+                "region": "Region",
+                "carbon_intensity": "Intensity (kg/$)",
+                "renewable_energy_percent": "Renewable %",
+                "certification": "Cert",
+                "target_2030": "2030 Target"
+              }
+            }
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "align": "left"
+            }
+          },
+          "overrides": [
+            {
+              "matcher": {"id": "byName", "options": "Total CO₂e (tons)"},
+              "properties": [
+                {
+                  "id": "custom.displayMode",
+                  "value": "color-background"
+                },
+                {
+                  "id": "thresholds",
+                  "value": {
+                    "mode": "absolute",
+                    "steps": [
+                      {"value": 0, "color": "green"},
+                      {"value": 100, "color": "yellow"},
+                      {"value": 500, "color": "orange"},
+                      {"value": 1000, "color": "red"}
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "matcher": {"id": "byName", "options": "Renewable %"},
+              "properties": [
+                {
+                  "id": "custom.displayMode",
+                  "value": "color-background"
+                },
+                {
+                  "id": "unit",
+                  "value": "percent"
+                },
+                {
+                  "id": "thresholds",
+                  "value": {
+                    "mode": "absolute",
+                    "steps": [
+                      {"value": 0, "color": "red"},
+                      {"value": 30, "color": "yellow"},
+                      {"value": 70, "color": "green"}
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": 9,
+        "title": "Transportation Emissions by Mode",
+        "type": "bargauge",
+        "gridPos": {
+          "x": 0,
+          "y": 42,
+          "w": 12,
+          "h": 8
+        },
+        "targets": [
+          {
+            "expr": "sum by (transport_mode) (transportation_carbon_emissions)",
+            "refId": "A"
+          }
+        ],
+        "options": {
+          "orientation": "horizontal",
+          "displayMode": "gradient"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "green"},
+                {"value": 50, "color": "yellow"},
+                {"value": 200, "color": "red"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 10,
+        "title": "Carbon Offset Credits Applied",
+        "type": "timeseries",
+        "gridPos": {
+          "x": 12,
+          "y": 42,
+          "w": 12,
+          "h": 8
+        },
+        "targets": [
+          {
+            "expr": "sum(carbon_offset_credits_tons)",
+            "refId": "A",
+            "legendFormat": "Offset Credits"
+          },
+          {
+            "expr": "sum(supplier_carbon_emissions_tons_co2)",
+            "refId": "B",
+            "legendFormat": "Total Emissions"
+          },
+          {
+            "expr": "sum(supplier_carbon_emissions_tons_co2) - sum(carbon_offset_credits_tons)",
+            "refId": "C",
+            "legendFormat": "Net Emissions"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "custom": {
+              "drawStyle": "line",
+              "fillOpacity": 30
+            }
+          }
+        }
+      },
+      {
+        "id": 11,
+        "title": "Suppliers by Certification Status",
+        "type": "stat",
+        "gridPos": {
+          "x": 0,
+          "y": 50,
+          "w": 6,
+          "h": 4
+        },
+        "targets": [
+          {
+            "expr": "count(supplier_carbon_certification{status=\"ISO14001\"})",
+            "refId": "A",
+            "legendFormat": "ISO 14001"
+          },
+          {
+            "expr": "count(supplier_carbon_certification{status=\"SBTi\"})",
+            "refId": "B",
+            "legendFormat": "SBTi"
+          },
+          {
+            "expr": "count(supplier_carbon_certification{status=\"None\"})",
+            "refId": "C",
+            "legendFormat": "None"
+          }
+        ],
+        "options": {
+          "graphMode": "none"
+        }
+      },
+      {
+        "id": 12,
+        "title": "Average Renewable Energy Usage",
+        "type": "gauge",
+        "gridPos": {
+          "x": 6,
+          "y": 50,
+          "w": 6,
+          "h": 8
+        },
+        "targets": [
+          {
+            "expr": "avg(supplier_renewable_energy_percent)",
+            "refId": "A"
+          }
+        ],
+        "options": {
+          "showThresholdLabels": true,
+          "showThresholdMarkers": true
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "min": 0,
+            "max": 100,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "red"},
+                {"value": 30, "color": "yellow"},
+                {"value": 70, "color": "green"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 13,
+        "title": "Regional Carbon Intensity",
+        "type": "geomap",
+        "gridPos": {
+          "x": 12,
+          "y": 50,
+          "w": 12,
+          "h": 12
+        },
+        "targets": [
+          {
+            "expr": "avg by (region, country) (supplier_carbon_intensity)",
+            "refId": "A",
+            "format": "table"
+          }
+        ],
+        "options": {
+          "view": {
+            "id": "zero",
+            "lat": 20,
+            "lon": 0,
+            "zoom": 2
+          },
+          "basemap": {
+            "type": "default"
+          }
+        },
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "green"},
+                {"value": 0.002, "color": "yellow"},
+                {"value": 0.005, "color": "red"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 14,
+        "title": "Carbon Reduction Initiatives",
+        "type": "stat",
+        "gridPos": {
+          "x": 0,
+          "y": 54,
+          "w": 6,
+          "h": 4
+        },
+        "targets": [
+          {
+            "expr": "count(supplier_carbon_initiative{status=\"active\"})",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "red"},
+                {"value": 5, "color": "yellow"},
+                {"value": 15, "color": "green"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 15,
+        "title": "Projected Emissions Reduction by 2030",
+        "type": "stat",
+        "gridPos": {
+          "x": 0,
+          "y": 58,
+          "w": 12,
+          "h": 4
+        },
+        "targets": [
+          {
+            "expr": "sum(supplier_emissions_2030_target) / sum(supplier_carbon_emissions_tons_co2) * 100",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "red"},
+                {"value": 25, "color": "yellow"},
+                {"value": 50, "color": "green"}
+              ]
+            }
+          }
+        },
+        "options": {
+          "graphMode": "area"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,497 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://supply-chain.example.com/schemas/supplier_performance.json",
+  "title": "Supplier Performance",
+  "description": "Schema for supplier performance metrics and updates from procurement systems",
+  "type": "object",
+  "required": [
+    "feed_id",
+    "timestamp",
+    "supplier_id",
+    "supplier_name",
+    "reporting_period"
+  ],
+  "properties": {
+    "feed_id": {
+      "type": "string",
+      "description": "Unique identifier for this feed update",
+      "pattern": "^sup-[a-zA-Z0-9-]+$",
+      "examples": ["sup-20240115-abc456"]
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when the feed was generated"
+    },
+    "supplier_id": {
+      "type": "string",
+      "description": "Unique supplier identifier",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "supplier_name": {
+      "type": "string",
+      "description": "Supplier company name"
+    },
+    "reporting_period": {
+      "type": "object",
+      "description": "Time period for this performance report",
+      "required": ["start_date", "end_date"],
+      "properties": {
+        "start_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "end_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "period_type": {
+          "type": "string",
+          "enum": ["daily", "weekly", "monthly", "quarterly", "yearly"]
+        }
+      }
+    },
+    "contact_info": {
+      "type": "object",
+      "description": "Supplier contact information",
+      "properties": {
+        "primary_contact": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "address": {
+          "type": "object",
+          "properties": {
+            "street": {"type": "string"},
+            "city": {"type": "string"},
+            "state": {"type": "string"},
+            "country": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "postal_code": {"type": "string"}
+          }
+        }
+      }
+    },
+    "business_info": {
+      "type": "object",
+      "description": "Business classification",
+      "properties": {
+        "category": {
+          "type": "string",
+          "enum": [
+            "raw_materials",
+            "components",
+            "packaging",
+            "finished_goods",
+            "services",
+            "logistics"
+          ]
+        },
+        "tier": {
+          "type": "string",
+          "enum": ["tier1", "tier2", "tier3"]
+        },
+        "relationship_status": {
+          "type": "string",
+          "enum": ["active", "onboarding", "suspended", "terminated"]
+        },
+        "relationship_start_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "contract_expiration": {
+          "type": "string",
+          "format": "date"
+        },
+        "certifications": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "examples": [["ISO9001", "ISO14001", "SBTi", "Fair Trade"]]
+        }
+      }
+    },
+    "delivery_performance": {
+      "type": "object",
+      "description": "Delivery and fulfillment metrics",
+      "properties": {
+        "on_time_delivery_rate": {
+          "type": "number",
+          "description": "Percentage of orders delivered on time",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "order_fill_rate": {
+          "type": "number",
+          "description": "Percentage of order quantity fulfilled",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "perfect_order_rate": {
+          "type": "number",
+          "description": "Percentage of orders with no defects",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "average_lead_time_days": {
+          "type": "number",
+          "description": "Average lead time in days",
+          "minimum": 0
+        },
+        "lead_time_variance_days": {
+          "type": "number",
+          "description": "Standard deviation of lead time",
+          "minimum": 0
+        },
+        "orders_total": {
+          "type": "integer",
+          "description": "Total orders in period",
+          "minimum": 0
+        },
+        "orders_on_time": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "orders_late": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "average_delay_hours": {
+          "type": "number",
+          "description": "Average delay for late orders",
+          "minimum": 0
+        }
+      }
+    },
+    "quality_metrics": {
+      "type": "object",
+      "description": "Product quality performance",
+      "properties": {
+        "quality_score": {
+          "type": "number",
+          "description": "Overall quality score (0-100)",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "defect_rate": {
+          "type": "number",
+          "description": "Percentage of defective items",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "return_rate": {
+          "type": "number",
+          "description": "Percentage of items returned",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "reject_rate": {
+          "type": "number",
+          "description": "Percentage of items rejected at receiving",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "quality_incidents": {
+          "type": "integer",
+          "description": "Number of quality incidents",
+          "minimum": 0
+        },
+        "critical_defects": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "corrective_actions": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "cost_metrics": {
+      "type": "object",
+      "description": "Cost and pricing performance",
+      "properties": {
+        "total_spend_usd": {
+          "type": "number",
+          "description": "Total spend in period (USD)",
+          "minimum": 0
+        },
+        "average_unit_cost": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cost_variance_percent": {
+          "type": "number",
+          "description": "Cost variance from baseline"
+        },
+        "price_stability_score": {
+          "type": "number",
+          "description": "Price stability score (0-100)",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "payment_terms": {
+          "type": "string",
+          "examples": ["NET30", "NET60", "2/10 NET30"]
+        },
+        "early_payment_discount": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "invoice_accuracy": {
+          "type": "number",
+          "description": "Percentage of accurate invoices",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "responsiveness_metrics": {
+      "type": "object",
+      "description": "Communication and responsiveness",
+      "properties": {
+        "communication_score": {
+          "type": "number",
+          "description": "Communication quality score (0-100)",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "issue_resolution_time_hours": {
+          "type": "number",
+          "description": "Average time to resolve issues",
+          "minimum": 0
+        },
+        "quote_response_time_hours": {
+          "type": "number",
+          "description": "Average time to respond to quote requests",
+          "minimum": 0
+        },
+        "flexibility_score": {
+          "type": "number",
+          "description": "Flexibility in accommodating changes (0-100)",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "capacity_metrics": {
+      "type": "object",
+      "description": "Supplier capacity and scalability",
+      "properties": {
+        "current_capacity_utilization": {
+          "type": "number",
+          "description": "Percentage of capacity currently used",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "available_capacity": {
+          "type": "number",
+          "description": "Available production capacity",
+          "minimum": 0
+        },
+        "scalability_score": {
+          "type": "number",
+          "description": "Ability to scale production (0-100)",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "max_daily_production": {
+          "type": "number",
+          "minimum": 0
+        },
+        "surge_capacity_available": {
+          "type": "boolean"
+        }
+      }
+    },
+    "sustainability_metrics": {
+      "type": "object",
+      "description": "Environmental and social responsibility",
+      "properties": {
+        "carbon_emissions_tons": {
+          "type": "number",
+          "description": "Total carbon emissions (tons CO2e)",
+          "minimum": 0
+        },
+        "carbon_intensity": {
+          "type": "number",
+          "description": "Carbon emissions per unit produced",
+          "minimum": 0
+        },
+        "renewable_energy_percent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "water_usage_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "waste_recycling_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "sustainability_score": {
+          "type": "number",
+          "description": "Overall sustainability score (0-100)",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "social_compliance_score": {
+          "type": "number",
+          "description": "Labor and ethics compliance (0-100)",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "environmental_incidents": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "risk_assessment": {
+      "type": "object",
+      "description": "Risk indicators",
+      "properties": {
+        "overall_risk_score": {
+          "type": "number",
+          "description": "Overall risk score (0-100, higher = more risk)",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "financial_health_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "geographic_risk": {
+          "type": "string",
+          "enum": ["low", "medium", "high"]
+        },
+        "dependency_level": {
+          "type": "string",
+          "enum": ["single_source", "dual_source", "multiple_alternatives"],
+          "description": "Sourcing dependency level"
+        },
+        "business_continuity_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "cyber_security_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "recent_incidents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "date": {"type": "string", "format": "date"},
+              "type": {"type": "string"},
+              "severity": {
+                "type": "string",
+                "enum": ["low", "medium", "high", "critical"]
+              },
+              "description": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "innovation_metrics": {
+      "type": "object",
+      "description": "Innovation and improvement",
+      "properties": {
+        "innovation_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "continuous_improvement_initiatives": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cost_reduction_suggestions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "new_product_collaborations": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "overall_performance": {
+      "type": "object",
+      "description": "Summary performance metrics",
+      "required": ["score"],
+      "properties": {
+        "score": {
+          "type": "number",
+          "description": "Overall supplier performance score (0-100)",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "rating": {
+          "type": "string",
+          "enum": ["excellent", "good", "acceptable", "needs_improvement", "unacceptable"]
+        },
+        "score_trend": {
+          "type": "string",
+          "enum": ["improving", "stable", "declining"]
+        },
+        "previous_period_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "performance_notes": {
+          "type": "string"
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional metadata",
+      "properties": {
+        "evaluator_id": {
+          "type": "string"
+        },
+        "review_status": {
+          "type": "string",
+          "enum": ["draft", "submitted", "approved"]
+        },
+        "data_sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "source_system": {
+      "type": "string",
+      "description": "Source procurement system",
+      "examples": ["sap-srm", "ariba", "coupa", "oracle-scm"]
+    },
+    "ingestion_timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when feed was ingested into our system"
+    }
+  },
+  "additionalProperties": false
+}

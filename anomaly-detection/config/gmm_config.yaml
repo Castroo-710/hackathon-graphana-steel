@@ -1,0 +1,166 @@
+# Gaussian Mixture Model (GMM) Anomaly Detection Configuration
+# Phase 2: Statistical Baseline Configuration
+
+# GMM Model Parameters
+model:
+  n_components: 3  # Number of Gaussian components (clusters)
+  covariance_type: 'full'  # Options: 'full', 'tied', 'diag', 'spherical'
+  random_state: 42
+  max_iter: 200
+  n_init: 10
+  init_params: 'kmeans'
+
+# Detection Parameters
+detection:
+  contamination: 0.1  # Expected proportion of outliers (0.0 - 0.5)
+  threshold_method: 'combined'  # Options: 'probability', 'mahalanobis', 'combined'
+  threshold_percentile: 95  # For automatic threshold calculation
+
+# Preprocessing
+preprocessing:
+  use_pca: false  # Whether to apply PCA dimensionality reduction
+  n_pca_components: null  # Number of PCA components (null = auto-determine 95% variance)
+  scale_data: true  # StandardScaler is always applied
+
+# Use Cases and Scenarios
+scenarios:
+  # Shipping delays and inventory levels
+  shipping_inventory:
+    n_components: 2
+    covariance_type: 'full'
+    contamination: 0.05
+    threshold_method: 'probability'
+    description: "Detect out-of-bounds shipping delays and inventory level anomalies"
+    
+  # Supplier performance monitoring
+  supplier_performance:
+    n_components: 3
+    covariance_type: 'full'
+    contamination: 0.08
+    threshold_method: 'combined'
+    description: "Identify anomalous supplier behavior patterns"
+    
+  # Port congestion analysis
+  port_congestion:
+    n_components: 4
+    covariance_type: 'tied'
+    contamination: 0.12
+    threshold_method: 'mahalanobis'
+    description: "Detect unusual port congestion patterns"
+    
+  # Route performance
+  route_performance:
+    n_components: 3
+    covariance_type: 'diag'
+    contamination: 0.10
+    threshold_method: 'combined'
+    description: "Monitor route performance anomalies"
+
+# Alerting Configuration
+alerting:
+  enabled: true
+  immediate_alerts: true  # Send alerts immediately for high-severity anomalies
+  severity_levels:
+    critical: 0.9  # Anomaly score threshold for critical alerts
+    high: 0.7
+    medium: 0.5
+    low: 0.3
+  alert_channels:
+    - email
+    - slack
+    - dashboard
+
+# Performance Tuning
+performance:
+  batch_size: 1000  # For batch processing
+  n_jobs: -1  # Number of CPU cores (-1 = all available)
+  cache_predictions: false
+  model_persistence: true
+  save_path: 'models_saved/gmm_detector.pkl'
+
+# Data Quality
+data_quality:
+  min_samples_for_training: 100
+  max_missing_ratio: 0.1  # Maximum proportion of missing values allowed
+  handle_missing: 'drop'  # Options: 'drop', 'impute_mean', 'impute_median'
+  outlier_cap_percentile: 99.5  # Cap extreme values at this percentile
+
+# Monitoring and Logging
+monitoring:
+  log_level: 'INFO'
+  track_metrics: true
+  metrics_to_track:
+    - n_anomalies
+    - anomaly_rate
+    - mean_log_probability
+    - mean_mahalanobis_distance
+    - cluster_sizes
+  prometheus_enabled: true
+  prometheus_port: 8001
+
+# Model Validation
+validation:
+  enable_cross_validation: true
+  cv_folds: 5
+  validation_split: 0.2
+  evaluate_aic: true
+  evaluate_bic: true
+  component_selection: 'bic'  # Options: 'bic', 'aic', 'fixed'
+  component_range: [2, 8]  # Range to search for optimal n_components
+
+# Integration
+integration:
+  # Integration with Z-score detector
+  combine_with_zscore: true
+  zscore_weight: 0.3
+  gmm_weight: 0.7
+  
+  # Integration with multi-tier pipeline
+  tier_name: 'tier1_gmm'
+  pipeline_integration: true
+  
+  # Real-time processing
+  streaming_enabled: true
+  kafka_topic: 'supply-chain-events'
+  processing_mode: 'micro-batch'  # Options: 'real-time', 'micro-batch', 'batch'
+  
+# Feature Engineering
+features:
+  # Which features to monitor
+  shipping_features:
+    - delay_hours
+    - transit_time
+    - on_time_percentage
+    - carrier_performance
+    
+  inventory_features:
+    - stock_level
+    - reorder_point
+    - stockout_risk
+    - safety_stock_ratio
+    
+  supplier_features:
+    - order_fill_rate
+    - quality_score
+    - lead_time_variance
+    - cost_performance
+    
+  # Feature transformations
+  apply_log_transform: ['delay_hours', 'stock_level']
+  normalize_bounded: ['on_time_percentage', 'quality_score']
+
+# Thresholds for Immediate Alerts (Phase 2 Requirement)
+immediate_alert_thresholds:
+  shipping_delay_hours: 24  # Alert if delay > 24 hours AND anomalous
+  inventory_stockout_risk: 0.8  # Alert if stockout risk > 80% AND anomalous
+  supplier_quality_drop: 0.7  # Alert if quality drops below 70% AND anomalous
+  port_congestion_score: 0.85  # Alert if congestion > 85% AND anomalous
+
+# Model Retraining
+retraining:
+  enabled: true
+  schedule: 'weekly'  # Options: 'daily', 'weekly', 'monthly'
+  retrain_on_drift: true
+  drift_detection_method: 'psi'  # Population Stability Index
+  drift_threshold: 0.2
+  incremental_learning: false  # Full retraining for better stability

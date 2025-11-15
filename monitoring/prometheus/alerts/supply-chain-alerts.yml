@@ -1,0 +1,173 @@
+groups:
+  - name: supply_chain_health
+    interval: 30s
+    rules:
+      - alert: SupplyChainHealthCritical
+        expr: supply_chain_health_score < 50
+        for: 5m
+        labels:
+          severity: critical
+          component: health
+        annotations:
+          summary: "Supply chain health critically low"
+          description: "Supply chain health score is {{ $value }}% (threshold: 50%)"
+
+      - alert: SupplyChainHealthWarning
+        expr: supply_chain_health_score < 70
+        for: 10m
+        labels:
+          severity: warning
+          component: health
+        annotations:
+          summary: "Supply chain health declining"
+          description: "Supply chain health score is {{ $value }}% (threshold: 70%)"
+
+  - name: supplier_risk
+    interval: 1m
+    rules:
+      - alert: HighRiskSupplierCritical
+        expr: count(risk_score_supplier{risk_level="critical"} > 0.9) > 3
+        for: 5m
+        labels:
+          severity: critical
+          component: supplier
+        annotations:
+          summary: "Multiple critical risk suppliers detected"
+          description: "{{ $value }} suppliers with critical risk level (>0.9)"
+
+      - alert: HighRiskSupplierWarning
+        expr: count(risk_score_supplier{risk_level="high"} > 0.7) > 5
+        for: 10m
+        labels:
+          severity: warning
+          component: supplier
+        annotations:
+          summary: "High number of risky suppliers"
+          description: "{{ $value }} suppliers with high risk level (>0.7)"
+
+  - name: anomaly_detection
+    interval: 1m
+    rules:
+      - alert: HighAnomalyRate
+        expr: rate(anomaly_detector_predictions_total{severity="high"}[5m]) > 10
+        for: 5m
+        labels:
+          severity: warning
+          component: anomaly_detection
+        annotations:
+          summary: "High anomaly detection rate"
+          description: "Detecting {{ $value }} high-severity anomalies per second"
+
+      - alert: CriticalAnomalySpike
+        expr: rate(anomaly_detector_predictions_total{severity="critical"}[5m]) > 5
+        for: 2m
+        labels:
+          severity: critical
+          component: anomaly_detection
+        annotations:
+          summary: "Critical anomaly spike detected"
+          description: "{{ $value }} critical anomalies per second"
+
+  - name: inventory_alerts
+    interval: 1m
+    rules:
+      - alert: StockoutRiskHigh
+        expr: max(inventory_stockout_risk) > 0.8
+        for: 10m
+        labels:
+          severity: critical
+          component: inventory
+        annotations:
+          summary: "High stockout risk detected"
+          description: "Inventory stockout risk at {{ $value | humanizePercentage }}"
+
+      - alert: StockoutRiskMedium
+        expr: max(inventory_stockout_risk) > 0.5
+        for: 15m
+        labels:
+          severity: warning
+          component: inventory
+        annotations:
+          summary: "Medium stockout risk"
+          description: "Inventory stockout risk at {{ $value | humanizePercentage }}"
+
+  - name: disruption_forecast
+    interval: 5m
+    rules:
+      - alert: DisruptionForecastHigh
+        expr: lstm_disruption_forecast_probability{forecast_horizon_days="14"} > 0.7
+        for: 15m
+        labels:
+          severity: warning
+          component: forecasting
+        annotations:
+          summary: "High disruption probability forecasted"
+          description: "2-week disruption forecast: {{ $value | humanizePercentage }} probability"
+
+      - alert: DisruptionForecastCritical
+        expr: lstm_disruption_forecast_probability{forecast_horizon_days="14"} > 0.9
+        for: 10m
+        labels:
+          severity: critical
+          component: forecasting
+        annotations:
+          summary: "Critical disruption likely within 2 weeks"
+          description: "2-week disruption forecast: {{ $value | humanizePercentage }} probability"
+
+  - name: carbon_emissions
+    interval: 5m
+    rules:
+      - alert: CarbonEmissionsThresholdExceeded
+        expr: count(supplier_carbon_emissions_tons_co2 > supplier_carbon_threshold) > 5
+        for: 1h
+        labels:
+          severity: warning
+          component: sustainability
+        annotations:
+          summary: "Multiple suppliers exceeding carbon thresholds"
+          description: "{{ $value }} suppliers above carbon emission thresholds"
+
+      - alert: CarbonReductionTargetAtRisk
+        expr: |
+          (carbon_emissions_baseline - sum(supplier_carbon_emissions_tons_co2)) 
+          / carbon_emissions_baseline * 100 < 25
+        for: 24h
+        labels:
+          severity: warning
+          component: sustainability
+        annotations:
+          summary: "Carbon reduction target at risk"
+          description: "Only {{ $value }}% progress toward carbon reduction target"
+
+  - name: system_health
+    interval: 30s
+    rules:
+      - alert: MetricsExporterDown
+        expr: up{job="risk-scoring-exporter"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          component: infrastructure
+        annotations:
+          summary: "Metrics exporter is down"
+          description: "Risk scoring metrics exporter has been down for 2 minutes"
+
+      - alert: GMMDetectorDown
+        expr: up{job="gmm-detector"} == 0
+        for: 5m
+        labels:
+          severity: warning
+          component: detection
+        annotations:
+          summary: "GMM detector offline"
+          description: "GMM anomaly detector has been unavailable for 5 minutes"
+
+      - alert: LSTMForecasterDown
+        expr: up{job="lstm-forecaster"} == 0
+        for: 5m
+        labels:
+          severity: warning
+          component: forecasting
+        annotations:
+          summary: "LSTM forecaster offline"
+          description: "LSTM disruption forecaster has been unavailable for 5 minutes"

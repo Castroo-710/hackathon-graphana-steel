@@ -1,0 +1,73 @@
+# Configuration for Multi-Tier Anomaly Detection Pipeline
+
+# Tier 1: Statistical Detection (Z-Scores)
+tier1_statistical:
+  z_threshold: 3.0  # Number of standard deviations
+  use_robust: false  # Use robust statistics (median, MAD)
+  real_time: true
+  alert_severity: high
+
+# Tier 2: Clustering (DBSCAN)
+tier2_clustering:
+  eps: 0.5              # Maximum distance between samples
+  min_samples: 5        # Minimum samples in neighborhood
+  metric: euclidean     # Distance metric
+  dimensionality_reduction:
+    enabled: false
+    n_components: null  # Auto-determine if enabled
+  
+# Tier 3: Autoencoder
+tier3_autoencoder:
+  encoding_dims: [32, 16, 8]  # Layer dimensions
+  activation: relu
+  dropout_rate: 0.2
+  learning_rate: 0.001
+  threshold_percentile: 95
+  
+  # Training
+  epochs: 100
+  batch_size: 64
+  validation_split: 0.2
+  
+  # Callbacks
+  early_stopping:
+    patience: 15
+    monitor: val_loss
+  
+  reduce_lr:
+    factor: 0.5
+    patience: 7
+    min_lr: 0.000001
+
+# Ensemble Weights
+ensemble:
+  tier1_weight: 0.3
+  tier2_weight: 0.3
+  tier3_weight: 0.4
+  combination_method: weighted  # Options: weighted, voting, unanimous
+
+# Processing Pipeline
+pipeline:
+  sequential: false  # Run tiers in parallel if false
+  cache_results: true
+  output_format: detailed  # Options: detailed, summary
+
+# Monitoring and Alerts
+monitoring:
+  track_tier_performance: true
+  alert_on_tier:
+    tier1: true   # Real-time alerts
+    tier2: false  # Analysis only
+    tier3: false  # Analysis only
+  
+  metrics:
+    - anomaly_rate_per_tier
+    - ensemble_agreement
+    - processing_time
+
+# Data Processing
+preprocessing:
+  normalize: true
+  handle_sparse: true
+  impute_missing: true
+  imputation_strategy: mean  # Options: mean, median, constant
